@@ -2346,24 +2346,24 @@ nav button:hover {
     "arti": "Membaca",
     "kalimat": [
       {
-        "jepang": "まいにちほんを読みます。",
-        "indonesia": "Saya membaca buku setiap hari."
+        "jepang": "まいにちほんを読むことにしています。",
+        "indonesia": "Saya memutuskan (membiasakan diri) untuk membaca buku setiap hari."
       },
       {
-        "jepang": "しんぶんを読むのがすきです。",
+        "jepang": "しんぶんを読むのがすきだ。",
         "indonesia": "Saya suka membaca koran."
       },
       {
-        "jepang": "ねるまえにほんを読みます。",
-        "indonesia": "Saya membaca buku sebelum tidur."
+        "jepang": "ねるまえにほんを読むことにしています。",
+        "indonesia": "Saya membiasakan diri untuk membaca buku sebelum tidur."
       },
       {
-        "jepang": "日本語のほんを読みます。",
-        "indonesia": "Saya membaca buku bahasa Jepang."
+        "jepang": "日本語のほんを読むよていです。",
+        "indonesia": "Saya berencana membaca buku bahasa Jepang."
       },
       {
-        "jepang": "このかんじが読めますか。",
-        "indonesia": "Apakah Anda bisa membaca kanji ini?"
+        "jepang": "このかんじを読むことができますか。",
+        "indonesia": "Apakah Anda dapat membaca kanji ini?"
       }
     ]
   },
@@ -2402,24 +2402,24 @@ nav button:hover {
     "arti": "Melihat",
     "kalimat": [
       {
-        "jepang": "テレビを見ます。",
-        "indonesia": "Saya menonton televisi."
+        "jepang": "テレビを見ることがあります。",
+        "indonesia": "Ada kalanya saya menonton televisi."
       },
       {
-        "jepang": "えいがを見ました。",
-        "indonesia": "Saya menonton film."
+        "jepang": "えいがを見ることがすきです。",
+        "indonesia": "Saya suka menonton film."
       },
       {
-        "jepang": "まどからそとを見ます。",
-        "indonesia": "Saya melihat ke luar dari jendela."
+        "jepang": "まどからそとを見るのがすきです。",
+        "indonesia": "Saya suka melihat ke luar dari jendela."
       },
       {
-        "jepang": "しゃしんを見てください。",
-        "indonesia": "Silakan lihat foto ini."
+        "jepang": "よるに月を見ることができました。",
+        "indonesia": "Saya telah dapat melihat bulan pada malam hari."
       },
       {
-        "jepang": "よるに月を見ました。",
-        "indonesia": "Saya melihat bulan pada malam hari."
+        "jepang": "うみでサムさんはイルカを見ることがあります。",
+        "indonesia": "Di laut, Sam terkadang melihat lumba-lumba"
       }
     ]
   },
@@ -3250,60 +3250,151 @@ let currentQuestion = 0;
 let userAnswers = [];
 
 function renderQuizSetup() {
-
-  document.getElementById("quizSetup").innerHTML = `
+  // 1. Render Tombol Mulai (Default)
+  let html = `
     <h2>Mulai Quiz</h2>
-
-    <button onclick="generateQuiz(5)">
-      5 Soal
-    </button>
-
-    <button onclick="generateQuiz(10)">
-      10 Soal
-    </button>
-
-    <button onclick="generateQuiz(20)">
-      20 Soal
-    </button>
+    <div style="margin-bottom: 20px;">
+      <button onclick="generateQuiz(5)" style="padding: 10px; margin-right: 5px;">5 Soal</button>
+      <button onclick="generateQuiz(10)" style="padding: 10px; margin-right: 5px;">10 Soal</button>
+      <button onclick="generateQuiz(20)" style="padding: 10px;">20 Soal</button>
+    </div>
   `;
+
+  // 2. Ambil data dari Local Storage
+  const history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+  const stats = JSON.parse(localStorage.getItem("kanjiStats") || "{}");
+
+  // 3. Tampilkan Riwayat Kuis jika ada data
+  if (history.length > 0) {
+    html += `
+      <hr>
+      <h3>Riwayat Quiz Terakhir</h3>
+      <div style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;">
+    `;
+    
+    // Membalik urutan agar yang terbaru muncul paling atas
+    [...history].reverse().forEach((entry) => {
+      const dateObj = new Date(entry.date);
+      const formattedDate = dateObj.toLocaleDateString("id-ID") + " " + dateObj.toLocaleTimeString("id-ID");
+      
+      // Menangani fallback jika data lama belum punya properti kanjiBenar/kanjiSalah
+      const benar = entry.kanjiBenar && entry.kanjiBenar.length > 0 ? entry.kanjiBenar.join(", ") : "-";
+      const salah = entry.kanjiSalah && entry.kanjiSalah.length > 0 ? entry.kanjiSalah.join(", ") : "-";
+
+      html += `
+        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; background-color: #f9f9f9;">
+          <strong>Tanggal:</strong> ${formattedDate} <br>
+          <strong>Nilai:</strong> ${entry.score} (Benar: ${entry.correct}/${entry.total}) <br>
+          <strong style="color: green;">Kanji Benar:</strong> ${benar} <br>
+          <strong style="color: red;">Kanji Salah:</strong> ${salah}
+        </div>
+      `;
+    });
+    
+    html += `</div>`;
+
+    // TAMBAHKAN INI: Tombol untuk menghapus history
+    html += `
+      <div style="text-align: right; margin-bottom: 20px;">
+        <button onclick="clearQuizHistory()" style="background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">
+          Hapus Semua Riwayat
+        </button>
+      </div>
+    `;
+  }
+
+  // 4. Tampilkan Statistik Kanji jika ada data
+  const statKeys = Object.keys(stats);
+  if (statKeys.length > 0) {
+    html += `
+      <hr>
+      <h3>Statistik Pemahaman Kanji</h3>
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: #eee;">
+            <th style="padding: 8px; border: 1px solid #ccc;">Kanji</th>
+            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Benar</th>
+            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Salah</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    statKeys.forEach(kanji => {
+      html += `
+        <tr>
+          <td style="padding: 8px; border: 1px solid #ccc;"><strong>${kanji}</strong></td>
+          <td style="padding: 8px; border: 1px solid #ccc; text-align: center; color: green; font-weight: bold;">
+            ${stats[kanji].correct}
+          </td>
+          <td style="padding: 8px; border: 1px solid #ccc; text-align: center; color: red; font-weight: bold;">
+            ${stats[kanji].wrong}
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+    `;
+  }
+
+  // Masukkan semua HTML yang sudah digabungkan ke elemen quizSetup
+  document.getElementById("quizSetup").innerHTML = html;
 }
 
 function generateQuiz(total = 10) {
-document.getElementById("quizSetup").style.display = "none";
-document.getElementById("quizResult").style.display = "none";
+  // Ambil data kalimat yang sudah dijawab benar sebelumnya
+  const mastered = JSON.parse(localStorage.getItem("masteredSentences") || "[]");
 
-  const source = data.filter(item =>
-    item.kanji &&
-    item.kalimat &&
-    item.kalimat.length > 0
-  );
+  // 1. Saring data agar hanya menyisakan kalimat yang BELUM ADA di "mastered"
+  const availableSource = data.map(item => {
+    // Ambil kalimat yang belum pernah dijawab benar
+    const unmasteredKalimat = (item.kalimat || []).filter(k => !mastered.includes(k.jepang));
+    // Kembalikan item kanji, tapi dengan array kalimat yang sudah disaring
+    return { ...item, kalimat: unmasteredKalimat };
+  }).filter(item => item.kanji && item.kalimat.length > 0); // Buang kanji yang semua kalimatnya sudah dijawab benar
 
-  const shuffled = [...source]
+  // 2. Cek apakah user sudah menguasai SEMUA soal
+  if (availableSource.length === 0) {
+    alert("🎉 Luar biasa! Anda sudah menjawab dengan benar SEMUA soal yang tersedia.");
+    return;
+  }
+
+  // 3. Sesuaikan total jika sisa soal lebih sedikit dari yang diminta (misal: sisa 3 soal, tapi milih 5)
+  const finalTotal = Math.min(total, availableSource.length);
+  if (finalTotal < total) {
+    alert(`Hanya tersisa ${finalTotal} soal yang belum Anda kuasai. Menampilkan ${finalTotal} soal.`);
+  }
+
+  document.getElementById("quizSetup").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+
+  const shuffled = [...availableSource]
     .sort(() => Math.random() - 0.5)
-    .slice(0, total);
+    .slice(0, finalTotal);
+
+  // Ambil semua data kanji valid HANYA untuk bahan pilihan jawaban salah
+  const allValidKanjiData = data.filter(item => item.kanji);
 
   quizQuestions = shuffled.map(item => {
+    // Pilih satu kalimat acak dari sisa kalimat yang belum dikuasai
+    const sentence = item.kalimat[Math.floor(Math.random() * item.kalimat.length)];
+    const questionText = sentence.jepang.replaceAll(item.kanji, "．．．．");
 
-    const sentence =
-      item.kalimat[
-        Math.floor(Math.random() * item.kalimat.length)
-      ];
+    // Ambil pilihan salah (tetap menggunakan data utuh agar pilihan salahnya beragam)
+    const wrongChoices = allValidKanjiData
+      .filter(x => x.kanji !== item.kanji)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(x => ({ kanji: x.kanji, arti: x.arti, hiragana: x.hiragana }));
 
-    const questionText =
-      sentence.jepang.replaceAll(item.kanji, "．．．．");
-
-    const wrongChoices =
-      source
-        .filter(x => x.kanji !== item.kanji)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3)
-        .map(x => x.kanji);
-
-    const choices =
-      [...wrongChoices, item.kanji]
-      .sort(() => Math.random() - 0.5);
+    const correctChoice = { kanji: item.kanji, arti: item.arti, hiragana: item.hiragana };
+    const choices = [...wrongChoices, correctChoice].sort(() => Math.random() - 0.5);
 
     return {
+      originalSentence: sentence.jepang, // PENTING: Kita simpan kalimat asli untuk dicatat jika jawabannya benar
       question: questionText,
       translation: sentence.indonesia,
       choices,
@@ -3318,27 +3409,23 @@ document.getElementById("quizResult").style.display = "none";
 }
 
 function showQuestion() {
-
   const q = quizQuestions[currentQuestion];
 
   document.getElementById("quizArea").style.display = "block";
 
   document.getElementById("quizArea").innerHTML = `
     <h3>
-      Soal ${currentQuestion + 1}
-      / ${quizQuestions.length}
+      Soal ${currentQuestion + 1} / ${quizQuestions.length}
     </h3>
 
     <p>${q.question}</p>
-
     <small>${q.translation}</small>
 
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
       ${q.choices.map(choice => `
-        <button
-          onclick="answerQuestion('${choice}')"
-        >
-          ${choice}
+        <button onclick="answerQuestion('${choice.kanji}')">
+          <!-- Hanya menampilkan Kanji saat memilih jawaban -->
+          ${choice.kanji}
         </button>
       `).join("")}
     </div>
@@ -3346,39 +3433,60 @@ function showQuestion() {
 }
 
 function answerQuestion(answer) {
-
+  // 1. Tambahkan jawaban ke history
   userAnswers.push({
     question: quizQuestions[currentQuestion],
     answer
   });
 
-  currentQuestion++;
+  // 2. Berikan jeda waktu (misal 600ms = 0.6 detik) sebelum pindah
+  setTimeout(() => {
+    currentQuestion++;
 
-  if (currentQuestion >= quizQuestions.length) {
-    showResult();
-  } else {
-    showQuestion();
-  }
+    if (currentQuestion >= quizQuestions.length) {
+      showResult();
+    } else {
+      showQuestion();
+    }
+  }, 600); // Sesuaikan angka ini sesuai keinginan (dalam milidetik)
 }
 
 function saveQuizHistory(correctCount, score) {
+  const history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+  
+  // Ambil array memori kalimat yang sudah dikuasai
+  const mastered = JSON.parse(localStorage.getItem("masteredSentences") || "[]");
 
-  const history =
-    JSON.parse(
-      localStorage.getItem("quizHistory") || "[]"
-    );
+  const kanjiBenar = [];
+  const kanjiSalah = [];
+
+  userAnswers.forEach(item => {
+    if (item.answer === item.question.correct) {
+      kanjiBenar.push(item.question.correct);
+      
+      // JIKA BENAR: Masukkan kalimat ke daftar "mastered" jika belum ada
+      if (!mastered.includes(item.question.originalSentence)) {
+        mastered.push(item.question.originalSentence);
+      }
+    } else {
+      kanjiSalah.push(item.question.correct);
+      // JIKA SALAH: Kalimat tidak dimasukkan ke "mastered", otomatis akan muncul lagi nanti!
+    }
+  });
 
   history.push({
     date: new Date().toISOString(),
     score,
     correct: correctCount,
-    total: userAnswers.length
+    total: userAnswers.length,
+    kanjiBenar,
+    kanjiSalah
   });
 
-  localStorage.setItem(
-    "quizHistory",
-    JSON.stringify(history)
-  );
+  localStorage.setItem("quizHistory", JSON.stringify(history));
+  
+  // Simpan kembali daftar kalimat yang sudah dikuasai
+  localStorage.setItem("masteredSentences", JSON.stringify(mastered));
 }
 
 function saveKanjiStats() {
@@ -3415,12 +3523,9 @@ function saveKanjiStats() {
 }
 
 function showResult() {
-
   document.getElementById("quizArea").style.display = "none";
 
-  const resultDiv =
-    document.getElementById("quizResult");
-
+  const resultDiv = document.getElementById("quizResult");
   resultDiv.style.display = "block";
 
   const correctCount = userAnswers.filter(
@@ -3428,21 +3533,13 @@ function showResult() {
   ).length;
 
   const score = userAnswers.length
-  ? Math.round(correctCount / userAnswers.length * 100)
-  : 0;
+    ? Math.round((correctCount / userAnswers.length) * 100)
+    : 0;
 
   let html = `
     <h2>Hasil Quiz</h2>
-
-    <p>
-      Benar: ${correctCount} /
-      ${userAnswers.length}
-    </p>
-
-    <p>
-      Nilai: ${score}
-    </p>
-
+    <p>Benar: ${correctCount} / ${userAnswers.length}</p>
+    <p>Nilai: ${score}</p>
     <hr>
   `;
 
@@ -3450,54 +3547,51 @@ function showResult() {
   saveKanjiStats();
 
   userAnswers.forEach((item, index) => {
-
     html += `
-      <div class="result-card">
-
+      <div class="result-card" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
         <h4>Soal ${index + 1}</h4>
-
         <p>${item.question.question}</p>
+        <small style="color: #666; display: block; margin-bottom: 10px;">Artinya: ${item.question.translation}</small>
 
         ${item.question.choices.map(choice => {
-
           let color = "";
 
-          if (choice === item.question.correct) {
-            color = "rgb(10, 218, 10)";
+          // Cek kecocokan menggunakan properti .kanji
+          if (choice.kanji === item.question.correct) {
+            color = "rgb(10, 218, 10)"; // Hijau jika benar
           }
 
           if (
-            choice === item.answer &&
+            choice.kanji === item.answer &&
             item.answer !== item.question.correct
           ) {
-            color = "red";
+            color = "red"; // Merah jika jawaban user salah
           }
 
           return `
             <div
               style="
-                background:${color};
-                color:black;
-                padding:5px;
-                margin:5px;
+                background: ${color};
+                color: black;
+                padding: 8px;
+                margin: 5px 0;
+                border-radius: 4px;
               "
             >
-              ${choice}
+              <!-- Arti Kanji baru dimunculkan di sini -->
+              <strong>${choice.kanji}</strong> <span style="font-size: 0.5rem; color: #444;">(${choice.hiragana})</span><span style="font-size: 0.9rem; color: #444;">(${choice.arti})</span>
             </div>
           `;
         }).join("")}
-
       </div>
     `;
   });
 
   html += `
-  <div style="margin-top:20px;text-align:center;">
-    <button onclick="finishQuiz()">
-      Selesai
-    </button>
-  </div>
-`;
+    <div style="margin-top:20px;text-align:center;">
+      <button onclick="finishQuiz()">Selesai</button>
+    </div>
+  `;
 
   resultDiv.innerHTML = html;
 }
@@ -3515,6 +3609,16 @@ function finishQuiz() {
 
   document.getElementById("quizSetup").style.display = "block";
 
+}
+
+function clearQuizHistory() {
+  if (confirm("Apakah Anda yakin ingin menghapus riwayat kuis dan mengulang semua soal dari awal?")) {
+    localStorage.removeItem("quizHistory");
+    localStorage.removeItem("kanjiStats");
+    localStorage.removeItem("masteredSentences"); // Hapus ingatan soal yang benar
+    
+    renderQuizSetup(); // Segarkan tampilan
+  }
 }
 
 renderQuizSetup();
