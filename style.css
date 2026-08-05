@@ -1,0 +1,338 @@
+body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Font bawaan yang lebih modern dari sans-serif biasa */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      background-color: #f8f9fa; /* Abu-abu sangat terang, lebih bersih dari #f0f0f0 */
+      color: #334155; /* Abu-abu tua (slate), lebih nyaman dibaca daripada hitam pekat */
+    }
+    #header {
+            /* position: fixed; */
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            background: #4f46e5; /* Biru Indigo modern, menggantikan ungu terang #6200ea */
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+
+nav {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 1rem 0;
+      background: #ffffff; /* Navigasi putih terlihat jauh lebih bersih dan modern */
+      border-bottom: 1px solid #e2e8f0; /* Garis batas tipis di bawah navigasi */
+    }
+
+nav > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+nav > div > div {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+nav button {
+      margin: 5px 0;
+      padding: 10px 15px;
+      border: 1px solid #e2e8f0; /* Tambahan garis pinggir tipis */
+      border-radius: 8px; /* Sudut lebih melengkung */
+      cursor: pointer;
+      background: #f1f5f9; /* Latar tombol abu-abu sangat muda */
+      color: #4f46e5; /* Teks disamakan dengan warna header */
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+
+    nav button:hover {
+      background: #4f46e5;
+      color: white;
+      border-color: #4f46e5;
+    }
+
+#typeFilter {
+    padding: 8px;
+}
+
+@media (min-width: 600px) {
+    nav {
+        flex-direction: row; /* Kembali ke tata letak baris pada layar yang lebih lebar */
+        justify-content: center;
+        align-items: center;
+    }
+    
+    nav > div {
+        flex-direction: row;
+    }
+    
+    nav > div > div {
+        flex-direction: row;
+    }
+
+    nav button {
+        margin: 0 5px; /* Kembali ke margin horizontal */
+    }
+
+    #typeFilter {
+        margin-left: 10px;
+    }
+}
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .flipkanji {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .toggle-container {
+      margin-bottom: 1rem;
+      margin-top: .5rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .card {
+      width: 180px;
+      height: 220px;
+      perspective: 1000px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+.card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px; /* Lengkungan ala Duolingo */
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); /* Bayangan sangat tipis dan halus */
+      border: 1px solid #e2e8f0; /* Garis luar tipis agar tegas */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      /* Mengganti ungu gradient menjadi putih bersih ala Notion, atau bisa pakai #eef2ff jika ingin sedikit kebiruan */
+      background: #ffffff; 
+      color: #1e293b; /* Teks kanji abu-abu sangat gelap, bukan hitam pekat */
+    }
+
+    .card-front .kanji {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+.card-front .hiragana {
+      font-size: 1rem;
+      color: #64748b; /* Warna hiragana dilembutkan agar Kanji lebih menonjol */
+      margin-top: 0.5rem;
+    }
+
+    .card-back {
+      background-color: white;
+      transform: rotateY(180deg);
+      font-size: 1.2rem;
+      padding: 1rem;
+    }
+
+    .card-back .hiragana {
+      margin-top: 0.5rem;
+      color: #555;
+      font-size: 1rem;
+    }
+
+.card.selected .card-inner {
+       border: 2px solid #10b981; /* Hijau Emerald elegan, menggantikan rgb(10, 218, 10) yang terlalu neon */
+       border-radius: 16px;
+    }
+
+.info-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px; /* Sedikit diperbesar agar mudah diklik di HP */
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #4f46e5; /* Menyesuaikan dengan header */
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, background 0.2s ease;
+    }
+
+.card.flipped .info-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.info-btn:hover {
+      background: #3730a3;
+    }
+.modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.6); /* Overlay biru kehitaman transparan, lebih elegan dari hitam murni */
+      backdrop-filter: blur(4px); /* Efek blur pada latar belakang (opsional, sangat modern) */
+    }
+
+.modal-content {
+  background: white;
+  margin: 5% auto;
+  padding: 20px;
+  width: 90%;
+  max-width: 700px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.close-modal {
+  float: right;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* =========================================
+   STYLING UNTUK BAGIAN QUIZ
+   ========================================= */
+
+.quizkanji {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  padding: 2rem;
+  margin-top: 1rem;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.quizkanji h2, .quizkanji h3 {
+      color: #4f46e5; /* Menyesuaikan tema */
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    .quizkanji p {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+    }
+
+    .quizkanji small {
+      display: block;
+      color: #64748b;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+/* Styling Tombol di Area Quiz & Setup */
+    #quizSetup button, 
+    #quizArea button,
+    #quizResult > div > button {
+      background: #ffffff; /* Latar putih */
+      color: #475569; /* Teks kalem */
+      border: 2px solid #cbd5e1; /* Border abu-abu */
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: calc(100% - 16px);
+      max-width: 250px;
+    }
+
+    #quizSetup button:hover, 
+    #quizArea button:hover,
+    #quizResult > div > button:hover {
+      background: #eef2ff; /* Efek biru muda saat disentuh */
+      color: #4f46e5; /* Teks berubah biru indigo */
+      border-color: #4f46e5; /* Border berubah biru */
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15); /* Bayangan biru halus */
+    }
+
+    /* Styling Card Hasil Quiz */
+    .result-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03); /* Bayangan sangat kalem */
+    }
+
+    .result-card h4 {
+      margin-top: 0;
+      color: #4f46e5;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+.result-card p {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+}
+
+/* Memperbaiki tampilan pilihan jawaban di hasil */
+.result-card div[style*="background"] {
+  border-radius: 8px !important;
+  font-weight: bold;
+  font-size: 1.1rem;
+  padding: 10px !important;
+  margin: 8px 0 !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
